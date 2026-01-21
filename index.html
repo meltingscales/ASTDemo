@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAST Visualizer - Taint Analysis for JavaScript</title>
+
+  <!-- Acorn: Real JavaScript parser -->
+  <script src="https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js"></script>
+
+  <!-- D3.js: Data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>SAST Visualizer</h1>
+      <p class="subtitle">Static Analysis with Taint Tracking for Node.js</p>
+    </header>
+
+    <!-- Main content -->
+    <div class="main">
+      <!-- Left panel: Code editor -->
+      <div class="panel editor-panel">
+        <div class="panel-header">
+          <h2>Source Code</h2>
+          <div class="example-buttons">
+            <button onclick="loadExample('safe')">Safe</button>
+            <button onclick="loadExample('vulnerable')">Vulnerable</button>
+            <button onclick="loadExample('injection')">Injection</button>
+            <button onclick="loadExample('xss')">XSS</button>
+          </div>
+        </div>
+        <textarea id="code-editor" spellcheck="false" placeholder="Enter JavaScript/Node.js code here..."></textarea>
+        <button id="analyze-btn" onclick="analyze()">Analyze Code</button>
+      </div>
+
+      <!-- Right panel: AST Visualization -->
+      <div class="panel viz-panel">
+        <div class="panel-header">
+          <h2>AST Visualization</h2>
+          <div class="legend">
+            <span class="legend-item safe">Safe</span>
+            <span class="legend-item source">Source</span>
+            <span class="legend-item tainted">Tainted</span>
+            <span class="legend-item sink">Sink</span>
+            <span class="legend-item vulnerable">Vulnerable!</span>
+          </div>
+        </div>
+        <div id="ast-container">
+          <svg id="ast-svg"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom panel: Findings -->
+    <div class="panel findings-panel">
+      <div class="panel-header">
+        <h2>Security Findings</h2>
+        <span id="finding-count"></span>
+      </div>
+      <div id="findings-list"></div>
+    </div>
+
+    <!-- Node details tooltip -->
+    <div id="node-tooltip" class="tooltip hidden">
+      <div class="tooltip-header"></div>
+      <div class="tooltip-body"></div>
+    </div>
+  </div>
+
+  <!-- Our modules -->
+  <script src="src/taint-rules.js"></script>
+  <script src="src/taint-analyzer.js"></script>
+  <script src="src/visualizer.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

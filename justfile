@@ -1,86 +1,80 @@
-# justfile for Mini-Python SAST Visualizer
+# justfile for SAST Visualizer (JavaScript/D3.js version)
 # Run commands with: just <command>
-
-# Processing command (snap version)
-processing := "/snap/bin/processing"
 
 # Default recipe - show help
 default:
     @just --list
 
-# Run the Processing sketch
-run:
-    {{processing}} cli --sketch={{justfile_directory()}} --run
+# Serve the app locally (Python)
+serve:
+    @echo "Starting server at http://localhost:8000"
+    @echo "Press Ctrl+C to stop"
+    python3 -m http.server 8000
 
-# Build the sketch (compile only, don't run)
-build:
-    {{processing}} cli --sketch={{justfile_directory()}} --build --force
+# Serve with live reload (requires: npm install -g live-server)
+live:
+    @echo "Starting live server at http://localhost:8080"
+    live-server --port=8080
 
-# Run in presentation mode (fullscreen)
-present:
-    {{processing}} cli --sketch={{justfile_directory()}} --present
+# Serve with Node.js http-server (requires: npm install -g http-server)
+node-serve:
+    @echo "Starting server at http://localhost:8080"
+    http-server -p 8080 -c-1
 
-# Run with a specific example file
-example FILE:
-    @echo "Loading example: {{FILE}}"
-    @cat examples/{{FILE}}.py
-    @echo ""
-    @echo "Starting visualizer..."
-    {{processing}} cli --sketch={{justfile_directory()}} --run
+# Open in default browser
+open:
+    xdg-open http://localhost:8000 || open http://localhost:8000
 
-# Show the safe example (no vulnerabilities)
-safe:
-    @echo "=== safe.py - No Vulnerabilities ==="
-    @cat examples/safe.py
-    @echo ""
-    just run
+# Run server and open browser
+run: serve
 
-# Show the vulnerable example (has vulnerabilities)
-vulnerable:
-    @echo "=== vulnerable.py - Has Vulnerabilities! ==="
-    @cat examples/vulnerable.py
-    @echo ""
-    just run
-
-# Show the complex example (taint propagation)
-complex:
-    @echo "=== complex.py - Taint Propagation ==="
-    @cat examples/complex.py
-    @echo ""
-    just run
-
-# List all example files
+# List example files
 examples:
-    @echo "Available examples:"
-    @ls -1 examples/*.py | xargs -I{} basename {} .py
+    @echo "Example files in examples/:"
+    @ls -1 examples/*.js
 
-# Show the source code of an example
+# Show an example file
 show FILE:
-    @cat examples/{{FILE}}.py
+    @cat examples/{{FILE}}.js
 
-# Create a new example file
-new FILE:
-    @echo "# {{FILE}}.py - Custom example" > examples/{{FILE}}.py
-    @echo "# Add your Python code here" >> examples/{{FILE}}.py
-    @echo "" >> examples/{{FILE}}.py
-    @echo "Created examples/{{FILE}}.py"
-    @echo "Edit it, then run: just run"
+# Format JavaScript files (requires: npm install -g prettier)
+format:
+    prettier --write "src/*.js" "examples/*.js"
 
-# Export the sketch as a standalone application
-export:
-    {{processing}} cli --sketch={{justfile_directory()}} --export --force
+# Check for syntax errors
+lint:
+    @echo "Checking for syntax errors..."
+    @for f in src/*.js examples/*.js; do \
+        echo "Checking $$f"; \
+        node --check "$$f" 2>&1 || true; \
+    done
 
-# Clean build artifacts
+# Create a simple test
+test:
+    @echo "Opening in browser for manual testing..."
+    @echo "Check the browser console for analysis output"
+    just serve &
+    sleep 1
+    just open
+
+# Clean generated files
 clean:
-    rm -rf out/
-    rm -rf application.linux*/
-    rm -rf application.macos*/
-    rm -rf application.windows*/
+    rm -rf node_modules/
+    rm -f package-lock.json
 
-# Check if Processing is installed
-check:
-    @{{processing}} --version
+# Initialize npm project (optional)
+init:
+    npm init -y
+    npm install --save-dev prettier
 
-# Open the sketch in Processing IDE (GUI)
-ide:
-    {{processing}} {{justfile_directory()}}
+# Show project structure
+tree:
+    @tree -I 'node_modules' --noreport || find . -type f -name "*.js" -o -name "*.html" -o -name "*.css" | grep -v node_modules
+
+# Quick stats
+stats:
+    @echo "Files:"
+    @wc -l src/*.js index.html style.css 2>/dev/null || true
+    @echo ""
+    @echo "Examples:"
+    @wc -l examples/*.js 2>/dev/null || true
